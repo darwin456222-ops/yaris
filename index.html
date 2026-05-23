@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dikey Otoban Yarışı - Yumuşak 4 Şerit</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            background: #111;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            color: #fff;
+        }
+        
+        /* 📱 DİKEY (PORTRE) OPTİMİZE OYUN ALANI */
+        #oyunKonteyner {
+            position: relative;
+            width: 400px;
+            height: 600px;
+            background: #252529;
+            border-left: 6px solid #444;
+            border-right: 6px solid #444;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        /* Çift Yönlü Yol Ayrımı (Merkez Refüj Çizgisi) */
+        #ortaRefuj {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 6px;
+            height: 100%;
+            background: #ffc107;
+            transform: translateX(-50%);
+            z-index: 5;
+            box-shadow: 0 0 8px rgba(255,193,7,0.5);
+        }
+
+        /* Şerit Kesik Çizgileri */
+        .yolCizgisi {
+            position: absolute;
+            width: 4px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Sol Üst Butonlar */
+        #kontrolButonlari {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            display: flex;
+            gap: 8px;
+            z-index: 100;
+        }
+        .ustButon {
+            background: rgba(0, 0, 0, 0.75);
+            border: 1px solid #444;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s;
+        }
+        #hizlandirBtn.aktif { background: #dc3545; border-color: #dc3545; }
+
+        /* Sağ Üst Göstergeler */
+        #gostergeler {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            z-index: 100;
+        }
+        .gostergeKutu {
+            background: rgba(0,0,0,0.75);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            backdrop-filter: blur(4px);
+        }
+        #bakiyeEkran { color: #2ecc71; }
+
+        /* 📻 Telsiz Penceresi (Alt Orta Bölüm) */
+        #telsizEkrani {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            background: rgba(10, 10, 12, 0.85);
+            border-left: 4px solid #2ecc71;
+            border-radius: 4px;
+            padding: 10px;
+            z-index: 100;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+        }
+        #telsizMod {
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 2px;
+        }
+        #telsizMetin {
+            font-size: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #2ecc71;
+            line-height: 1.3;
+        }
+
+        /* 🚗 ARABALAR (Dikey Tasarım) */
+        .araba {
+            position: absolute;
+            width: 44px;
+            height: 82px;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            z-index: 10;
+        }
+        #oyuncu {
+            bottom: 40px;
+            left: 233px; /* Başlangıçta Sağ İç Şerit */
+        }
+
+        /* Arayüz Panelleri */
+        .arayuzEkran {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 15, 20, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            text-align: center;
+            z-index: 200;
+        }
+        .arayuzEkran h1 { font-size: 28px; margin-bottom: 10px; letter-spacing: 1px; }
+        .arayuzEkran p { font-size: 14px; color: #888; margin-bottom: 20px; }
+        
+        .anaButon {
+            background: #2ecc71;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 220px;
+            margin-bottom: 10px;
+        }
+        .anaButon.secilButon { background: #4b5563; }
+
+        .modSecici {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .modBtn {
+            background: #1f2937;
+            border: 1px solid #374151;
+            color: #9ca3af;
+            padding: 6px 10px;
+            font-size: 11px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .modBtn.secili {
+            background: #ffc107;
+            color: #000;
+            border-color: #ffc107;
+            font-weight: bold;
+        }
+
+        #garajListesi {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        .garajKalem {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1f2937;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .satinalBtn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .satinalBtn.sahip { background: #2ecc71; }
+        .satinalBtn.aktifAraba { background: #ffc107; color: #000; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <audio id="arkaPlanMuzik" src="Between_the_breath_and_sleep.mp4" loop></audio>
+
+    <div id="oyunKonteyner">
+        
+        <div id="kontrolButonlari">
+            <button id="durdurBtn" class="ustButon" onclick="oyunuDurdurDevamEt()">DURDUR</button>
+            <button id="hizlandirBtn" class="ustButon" onclick="hizlandirModu()">HIZLANDIR</button>
+        </div>
+
+        <div id="gostergeler">
+            <div id="skorEkran" class="gostergeKutu">Skor: 0</div>
+            <div id="bakiyeEkran" class="gostergeKutu">0 TL</div>
+        </div>
+
+        <div id="ortaRefuj"></div>
+
+        <!-- Oyuncu Arabası -->
+        <div id="oyuncu" class="araba"></div>
+
+        <!-- Telsiz -->
+        <div id="telsizEkrani">
+            <div id="telsizMod">Telsiz: Bağlantı Yok</div>
+            <div id="telsizMetin">Sinyal bekleniyor...</div>
+        </div>
+
+        <!-- ANA MENÜ -->
+        <div id="anaMenu" class="arayuzEkran">
+            <h1>OTOBAN YARIŞI</h1>
+            <p>Ekranın neresine basarsan araba oradaki şeride yumuşacık kayar.</p>
+            
+            <div class="modSecici">
+                <button class="modBtn secili" onclick="setKarakter('bilge', this)">BİLGE</button>
+                <button class="modBtn" onclick="setKarakter('sinirli', this)">SİNİRLİ</button>
+                <button class="modBtn" onclick="setKarakter('komik', this)">KOMİK</button>
+                <button class="modBtn" onclick="setKarakter('egolu', this)">EGOLU</button>
+                <button class="modBtn" onclick="setKarakter('kahraman', this)">KAHRAMAN</button>
+            </div>
+
+            <button class="anaButon" onclick="oyunuBaslat()">Yarışa Başla</button>
+            <button class="anaButon secilButon" onclick="garajiAc()">Garaj / Mağaza</button>
+        </div>
+
+        <!-- GARAJ -->
+        <div id="garajMenu" class="arayuzEkran" style="display:none;">
+            <h1>ARAÇ SEÇİMİ / MAĞAZA</h1>
+            <p>Her skor 1 TL değerindedir. Araç kilit açma bedeli 100 TL.</p>
+            <div id="garajListesi"></div>
+            <button class="anaButon secilButon" onclick="garajiKapat()">Geri Dön</button>
+        </div>
+
+        <!-- KAZA -->
+        <div id="kazaMenu" class="arayuzEkran" style="display:none;">
+            <h1 style="color:#dc3545;">KAZA YAPILDI!</h1>
+            <p id="kazaOzet">Skor: 0 | Cüzdan: 0 TL</p>
+            <button class="anaButon" onclick="oyunuBaslat()">Yeniden Gazla</button>
+            <button class="anaButon secilButon" onclick="garajiKapat()">Ana Menü</button>
+        </div>
+
+    </div>
+
+<script>
+    const konteyner = document.getElementById('oyunKonteyner');
+    const oyuncu = document.getElementById('oyuncu');
+    const skorEkran = document.getElementById('skorEkran');
+    const bakiyeEkran = document.getElementById('bakiyeEkran');
+    const telsizMod = document.getElementById('telsizMod');
+    const telsizMetin = document.getElementById('telsizMetin');
+    const telsizKutusu = document.getElementById('telsizEkrani');
+    const muzik = document.getElementById('arkaPlanMuzik');
+    const hizlandirBtn = document.getElementById('hizlandirBtn');
+    const durdurBtn = document.getElementById('durdurBtn');
+
+    const menuAna = document.getElementById('anaMenu');
+    const menuGaraj = document.getElementById('garajMenu');
+    const menuKaza = document.getElementById('kazaMenu');
+
+    // Oyun Değişkenleri
+    let oyunCalisiyor = false;
+    let oyunDurduruldu = false;
+    let superHizModu = false;
+    
+    let skor = 0;
+    let para = parseInt(localStorage.getItem('arabaOyunPara')) || 0;
+    
+    // 🔀 DİKEYDE 4 ŞERİDİN MERKEZ X KOORDİNATLARI
+    // Sol Yol (Ters Yön): Şerit 1 (28px), Şerit 2 (122px)
+    // Sağ Yol (Düz Yön): Şerit 3 (233px), Şerit 4 (328px)
+    const seritlerX = [28, 122, 233, 328]; 
+    let hedefX = seritlerX[2];  // Arabanın gitmek istediği hedef X
+    let guncelX = seritlerX[2]; // Arabanın o anki milimetrik anlık X konumu
+    
+    let temelHiz = 6;
+    let carpanHiz = 1;
+    let telsizZamanlayici;
+
+    // Garaj / Ekonomi Verileri
+    const ARABA_FIYAT = 100;
+    let arabalar = JSON.parse(localStorage.getItem('arabaOyunGaraj')) || {
+        'Wolswagen.jpg': true, 'BMW.jpg': false, 'Subaro.jpg': false, 'Porche.jpg': false, 'Opel.jpg': false
+    };
+    let aktifAraba = localStorage.getItem('arabaOyunAktif') || 'Wolswagen.jpg';
+    let seciliMod = 'bilge';
+
+    // Telsiz Diyalog Havuzu
+    const telsizHafizasi = {
+        bilge: {
+            renk: "#00ecff",
+            baslangıç: ["Yol bir akıştır, yönünü doğru seçenler menzile erer.", "Hız geçici, denge kalıcıdır evlat."],
+            surus: ["Şerit değiştirmek zihni tazelemektir. Güzel hamle.", "Karşıdan gelenler hayatın getirdiği ani zorluklar gibidir, yumuşakça sıyrıl.", "4 şeridin dördü de senin, zihnini serbest bırak."],
+            kaza: ["Her çarpışma, yeni bir dinginlik dersidir. Ruhunu dinlendir ve tekrar dene."]
+        },
+        sinirli: {
+            renk: "#ff3333",
+            baslangıç: ["Açılın yoldan geliyorum! Kimse önüme kırmasın!", "Düzgün sür şu arabayı sinirlerimi bozma!"],
+            surus: ["Bas şu gaza, kaplumbağa gibi şerit değiştiriyorsun!", "Ters şeritten gelen delileri görmüyor musun, çeksene sola!", "Paraları topla bari de işe yarasın!"],
+            kaza: ["Gitti dağ gibi araba! Ben sana demedim mi dikkat et diye?!"]
+        },
+        komik: {
+            renk: "#ffc107",
+            baslangıç: ["Emniyet kemerini bağla, saçlar bozulmasın!", "Otobanda 4 şerit, şoförümüz biraz şerif!"],
+            surus: ["Şeritler arasında resmen vals yapıyoruz, maşallah!", "Karşıdan gelen abiler çok aceleci, kesin evde hanımdan fırça yiyecek.", "Paralar tıkır tıkır geliyor, akşam çorbalar benden."],
+            kaza: ["Araba artık iki kişilik değil, tek kişilik bir konserve kutusu."]
+        },
+        egolu: {
+            renk: "#e040fb",
+            baslangıç: ["Bu yolların tek bir şampiyonu var, o da benim.", "Diğer arabalar sadece dekor."],
+            surus: ["Bu yumuşak dönüşleri benden başka kimse yapamaz, izleyin de öğrenin.", "Porche bile arkamızda toz yutuyor.", "Kabiliyetimi şeritlere sığdıramıyorum artık."],
+            kaza: ["Nazar değdi nazar! Benim gibi bir deha normalde hayatta vurmazdı."]
+        },
+        kahraman: {
+            renk: "#28a745",
+            baslangıç: ["Gaza bas dostum! Adalet ve hız için!", "Kontrol bizde, yolları fethedeceğiz."],
+            surus: ["Harika refleksler! Şeritler arası tam bir kahraman gibi süzülüyorsun.", "Tehlikeyi savuşturduk, temiz sürüşe devam.", "Takım çalışması budur, rekor geliyor!"],
+            kaza: ["Düştüysek kalkarız! Mücadele asıl şimdi başlıyor dostum!"]
+        }
+    };
+
+    function setKarakter(mod, btn) {
+        seciliMod = mod;
+        document.querySelectorAll('.modBtn').forEach(b => b.classList.remove('secili'));
+        btn.classList.add('secili');
+        konusmaYap('baslangıç');
+    }
+
+    function konusmaYap(durum) {
+        const havuz = telsizHafizasi[seciliMod][durum];
+        const rastgeleCumle = havuz[Math.floor(Math.random() * havuz.length)];
+        telsizKutusu.style.borderColor = telsizHafizasi[seciliMod].renk;
+        telsizMod.style.color = telsizHafizasi[seciliMod].renk;
+        telsizMod.innerText = `Telsiz: ${seciliMod}`;
+        telsizMetin.innerText = `"${rastgeleCumle}"`;
+    }
+
+    // 📱 DİKEYDE 4 ŞERİT DOKUNMA ALGILAYICI
+    konteyner.addEventListener('touchstart', function(e) {
+        if (!oyunCalisiyor || oyunDurduruldu) return;
+        const rect = konteyner.getBoundingClientRect();
+        // Dokunulan noktanın oyun alanının sol sınırına olan yatay mesafesi (X)
+        const dokunmaX = e.touches[0].clientX - rect.left;
+
+        // 400px genişliğindeki dikey ekranı yatayda 4 bölgeye bölüyoruz (Her biri 100px)
+        if (dokunmaX < 100) {
+            hedefX = seritlerX[0]; // 1. Şerit (En Sol - Ters Yön)
+        } else if (dokunmaX < 200) {
+            hedefX = seritlerX[1]; // 2. Şerit (İç Sol - Ters Yön)
+        } else if (dokunmaX < 300) {
+            hedefX = seritlerX[3]; // 3. Şerit (İç Sağ - Düz Yön) -> Not: Görsel simetri için dizilim indeksleri
+            hedefX = seritlerX[2];
+        } else {
+            hedefX = seritlerX[3]; // 4. Şerit (En Sağ - Düz Yön)
+        }
+    });
+
+    // Klavye Desteği (Masaüstü için test kolaylığı sağlar)
+    let guncelSeritIndex = 2;
+    document.addEventListener('keydown', function(e) {
+        if (!oyunCalisiyor || oyunDurduruldu) return;
+        if (e.key === 'ArrowLeft' || e.key === 'a') {
+            guncelSeritIndex = Math.max(0, guncelSeritIndex - 1);
+        }
+        if (e.key === 'ArrowRight' || e.key === 'd') {
+            guncelSeritIndex = Math.min(3, guncelSeritIndex + 1);
+        }
+        hedefX = seritlerX[guncelSeritIndex];
+    });
+
+    // Dikey Yol Çizgilerini Başlatma
+    function yolCizgileriniKur() {
+        document.querySelectorAll('.yolCizgisi').forEach(e => e.remove());
+        // Yol içi kesik çizgiler (Her şeridin ortasına yakın ayarlanır)
+        for (let i = 0; i < 7; i++) {
+            // Sol yol içi ayrım çizgisi
+            let solCizgi = document.createElement('div');
+            solCizgi.className = 'yolCizgisi';
+            solCizgi.style.left = '100px';
+            solCizgi.style.top = (i * 100) + 'px';
+            konteyner.appendChild(solCizgi);
+
+            // Sağ yol içi ayrım çizgisi
+            let sagCizgi = document.createElement('div');
+            sagCizgi.className = 'yolCizgisi';
+            sagCizgi.style.left = '300px';
+            sagCizgi.style.top = (i * 100) + 'px';
+            konteyner.appendChild(sagCizgi);
+        }
+    }
+
+    // Trafik Araçlarını Kurma (Dikey Akış)
+    function trafigiKur() {
+        document.querySelectorAll('.rakip').forEach(e => e.remove());
+
+        // Rakip 1: Sol Bölge (Şerit 1 veya 2 - Ters Yön - Yukarıdan Aşağı Çok Hızlı İnerler)
+        let rakipSol = document.createElement('div');
+        rakipSol.className = 'araba rakip';
+        rakipSol.style.top = '-150px';
+        rakipSol.style.left = Math.random() > 0.5 ? seritlerX[0] + 'px' : seritlerX[1] + 'px';
+        rakipSol.dataset.yon = 'ters';
+        konteyner.appendChild(rakipSol);
+
+        // Rakip 2: Sağ Bölge (Şerit 3 veya 4 - Düz Yön - Yukarıdan Aşağı Yavaşça Süzülürler)
+        let rakipSag = document.createElement('div');
+        rakipSag.className = 'araba rakip';
+        rakipSag.style.top = '-450px';
+        rakipSag.style.left = Math.random() > 0.5 ? seritlerX[2] + 'px' : seritlerX[3] + 'px';
+        rakipSag.dataset.yon = 'duz';
+        konteyner.appendChild(rakipSag);
+
+        rastgeleResimAta(rakipSol);
+        rastgeleResimAta(rakipSag);
+    }
+
+    function rastgeleResimAta(arabaElement) {
+        const markalar = Object.keys(arabalar);
+        const rastgeleMarka = markalar[Math.floor(Math.random() * markalar.length)];
+        arabaElement.style.backgroundImage = `url('${rastgeleMarka}')`;
+    }
+
+    function oyunuDurdurDevamEt() {
+        if (!oyunCalisiyor) return;
+        if (!oyunDurduruldu) {
+            oyunDurduruldu = true;
+            durdurBtn.innerText = "DEVAM";
+            muzik.pause();
+            clearInterval(telsizZamanlayici);
+        } else {
+            oyunDurduruldu = false;
+            durdurBtn.innerText = "DURDUR";
+            muzik.play().catch(e => {});
+            telsizPeriyoduBaslat();
+            window.requestAnimationFrame(oyunDongusu);
+        }
+    }
+
+    function hizlandirModu() {
+        superHizModu = !superHizModu;
+        if (superHizModu) {
+            carpanHiz = 1.8;
+            hizlandirBtn.classList.add('aktif');
+            hizlandirBtn.innerText = "X2 HIZDA";
+        } else {
+            carpanHiz = 1;
+            hizlandirBtn.classList.remove('aktif');
+            hizlandirBtn.innerText = "HIZLANDIR";
+        }
+    }
+
+    function telsizPeriyoduBaslat() {
+        clearInterval(telsizZamanlayici);
+        telsizZamanlayici = setInterval(() => {
+            if (oyunCalisiyor && !oyunDurduruldu) konusmaYap('surus');
+        }, 6000);
+    }
+
+    function oyunuBaslat() {
+        bakiyeEkran.innerText = para + " TL";
+        oyuncu.style.backgroundImage = `url('${aktifAraba}')`;
+
+        menuAna.style.display = 'none';
+        menuGaraj.style.display = 'none';
+        menuKaza.style.display = 'none';
+
+        skor = 0;
+        temelHiz = 6;
+        hedefX = seritlerX[2];
+        guncelX = seritlerX[2];
+        oyuncu.style.left = guncelX + 'px';
+        skorEkran.innerText = "Skor: " + skor;
+
+        yolCizgileriniKur();
+        trafigiKur();
+        konusmaYap('baslangıç');
+
+        muzik.currentTime = 0;
+        muzik.play().catch(e => {});
+
+        oyunDurduruldu = false;
+        durdurBtn.innerText = "DURDUR";
+
+        if (!oyunCalisiyor) {
+            oyunCalisiyor = true;
+            telsizPeriyoduBaslat();
+            window.requestAnimationFrame(oyunDongusu);
+        }
+    }
+
+    function carpismaAlgilandiMi(rect1, rect2) {
+        return !(
+            rect1.bottom < rect2.top + 8 || 
+            rect1.top > rect2.bottom - 8 || 
+            rect1.right < rect2.left + 6 || 
+            rect1.left > rect2.right - 6
+        );
+    }
+
+    // 🔄 ANA OYUN ENGINE
+    function oyunDongusu() {
+        if (!oyunCalisiyor || oyunDurduruldu) return;
+
+        let guncelHiz = temelHiz * carpanHiz;
+
+        // 🟢 LERP - YUMUŞAK ŞERİT KAYMA MOTORU
+        // Araba mevcut koordinatından hedef şeride her karede yumuşak bir eğriyle yaklaşır.
+        guncelX += (hedefX - guncelX) * 0.16;
+        oyuncu.style.left = guncelX + 'px';
+
+        // Kesik Çizgileri Aşağı Doğru Kaydır
+        document.querySelectorAll('.yolCizgisi').forEach((cizgi) => {
+            let y = parseInt(cizgi.style.top);
+            y += guncelHiz;
+            if (y >= 600) y = -45;
+            cizgi.style.top = y + 'px';
+        });
+
+        // Trafik Akış Kontrolü
+        let oyuncuRect = oyuncu.getBoundingClientRect();
+        let rakipler = document.querySelectorAll('.rakip');
+
+        rakipler.forEach((rakip) => {
+            let y = parseInt(rakip.style.top);
+            
+            if (rakip.dataset.yon === 'ters') {
+                y += (guncelHiz + 4); // Ters yön: Karşı şeritten hızla çarpmaya gelir
+            } else {
+                y += (guncelHiz - 2); // Düz yön: Önünde daha yavaş ilerler
+            }
+
+            // Ekrandan Aşağı Çıkıp Kayboldu mu?
+            if (y > 650) {
+                y = -120;
+                // Çıktığı yöne göre rastgele yeni şeridini ata
+                if (rakip.dataset.yon === 'ters') {
+                    rakip.style.left = Math.random() > 0.5 ? seritlerX[0] + 'px' : seritlerX[1] + 'px';
+                } else {
+                    rakip.style.left = Math.random() > 0.5 ? seritlerX[2] + 'px' : seritlerX[3] + 'px';
+                }
+                rastgeleResimAta(rakip);
+
+                // Ekonomi ve Puan Tetikleme
+                skor += 1;
+                para += 1; // 1 Skor = 1 TL
+                localStorage.setItem('arabaOyunPara', para);
+                
+                skorEkran.innerText = "Skor: " + skor;
+                bakiyeEkran.innerText = para + " TL";
+
+                if (skor % 7 === 0) temelHiz += 0.4;
+            }
+
+            rakip.style.top = y + 'px';
+
+            // Çarpışma Testi
+            let rakipRect = rakip.getBoundingClientRect();
+            if (carpismaAlgilandiMi(oyuncuRect, rakipRect)) {
+                oyunBitti();
+            }
+        });
+
+        window.requestAnimationFrame(oyunDongusu);
+    }
+
+    function oyunBitti() {
+        oyunCalisiyor = false;
+        clearInterval(telsizZamanlayici);
+        muzik.pause();
+        document.getElementById('kazaOzet').innerText = `Skor: ${skor} | Toplam Bakiye: ${para} TL`;
+        menuKaza.style.display = 'flex';
+        konusmaYap('kaza');
+    }
+
+    // MAĞAZA / GARAJ MOTORU
+    function garajiAc() {
+        menuAna.style.display = 'none';
+        menuGaraj.style.display = 'flex';
+        garajListesiniYenile();
+    }
+
+    function garajiKapat() {
+        menuGaraj.style.display = 'none';
+        menuKaza.style.display = 'none';
+        menuAna.style.display = 'flex';
+    }
+
+    function garajListesiniYenile() {
+        const liste = document.getElementById('garajListesi');
+        liste.innerHTML = '';
+
+        Object.keys(arabalar).forEach((marka) => {
+            let temizIsim = marka.replace('.jpg', '');
+            if(temizIsim === 'Wolswagen') temizIsim = 'Wolswagen (Başlangıç)';
+
+            let kutu = document.createElement('div');
+            kutu.className = 'garajKalem';
+
+            let isimDiv = document.createElement('div');
+            isimDiv.innerText = temizIsim;
+
+            let buton = document.createElement('button');
+            buton.className = 'satinalBtn';
+
+            if (arabalar[marka] === true) {
+                if (aktifAraba === marka) {
+                    buton.className += ' aktifAraba';
+                    buton.innerText = 'SEÇİLİ';
+                } else {
+                    buton.className += ' sahip';
+                    buton.innerText = 'SEÇ';
+                    buton.onclick = function() {
+                        aktifAraba = marka;
+                        localStorage.setItem('arabaOyunAktif', aktifAraba);
+                        garajListesiniYenile();
+                    };
+                }
+            } else {
+                buton.innerText = ARABA_FIYAT + ' TL';
+                buton.onclick = function() {
+                    if (para >= ARABA_FIYAT) {
+                        para -= ARABA_FIYAT;
+                        arabalar[marka] = true;
+                        aktifAraba = marka;
+                        localStorage.setItem('arabaOyunPara', para);
+                        localStorage.setItem('arabaOyunGaraj', JSON.stringify(arabalar));
+                        localStorage.setItem('arabaOyunAktif', aktifAraba);
+                        bakiyeEkran.innerText = para + " TL";
+                        garajListesiniYenile();
+                    } else {
+                        alert('Bakiye yetersiz! Otobanda biraz daha para biriktirmelisin.');
+                    }
+                };
+            }
+
+            kutu.appendChild(isimDiv);
+            kutu.appendChild(buton);
+            liste.appendChild(kutu);
+        });
+    }
+
+    bakiyeEkran.innerText = para + " TL";
+</script>
+</body>
+  </html>
